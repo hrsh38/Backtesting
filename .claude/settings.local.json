@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(py *)",
+      "PowerShell(docker compose up *)",
+      "PowerShell(Write-Output \"=== import app + routes ===\"; .\\\\.venv\\\\Scripts\\\\python.exe -c \"import backend.main as m; print\\(sorted\\({\\(list\\(r.methods\\)[0] if getattr\\(r,'methods',None\\) else 'GET'\\)+' '+r.path for r in m.app.routes if getattr\\(r,'path',None\\)}\\)\\)\"; Write-Output \"=== hash_password ===\"; .\\\\.venv\\\\Scripts\\\\python.exe -m backend.scripts.hash_password \"testpass123\"; Write-Output \"=== alembic offline SQL \\(validates env.py + migration\\) ===\"; .\\\\.venv\\\\Scripts\\\\python.exe -m alembic -c backend/alembic.ini upgrade head --sql)",
+      "PowerShell(docker exec backtest_postgres *)"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+# Railway deployment config for the API service.
+#
+# Railway runs several services in one project:
+#   - Postgres plugin       (provides DATABASE_URL)
+#   - Redis plugin          (provides REDIS_URL)
+#   - API   (this file)     -> uvicorn
+#   - Worker (Phase 3)      -> celery -A backend.celery_app worker
+#   - Frontend (Phase 5)    -> static React build (or Vercel)
+#
+# This railway.toml configures the API service. The worker/frontend get their
+# own start commands in the Railway dashboard (or separate config) when added.
+# Set all secrets (JWT_SECRET, APP_PASSWORD_HASH, ANTHROPIC_API_KEY,
+# DATABENTO_API_KEY, etc.) as Railway service variables — never commit them.
+
+[build]
+builder = "nixpacks"
+buildCommand = "pip install -r backend/requirements.txt"
+
+[deploy]
+startCommand = "alembic -c backend/alembic.ini upgrade head && uvicorn backend.main:app --host 0.0.0.0 --port $PORT"
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 3

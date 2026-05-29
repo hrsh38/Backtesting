@@ -1,0 +1,9 @@
+Alembic migrations for the Intraday Backtest App.
+
+Apply migrations (from repo root):
+    alembic -c backend/alembic.ini upgrade head
+
+Create a new migration after changing the ORM models:
+    alembic -c backend/alembic.ini revision --autogenerate -m "describe change"
+
+The database URL comes from DATABASE_URL (see backend/config.py), not alembic.ini.

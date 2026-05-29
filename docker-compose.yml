@@ -1,0 +1,65 @@
+# Local development services: Postgres 15 + Redis 7.
+# These mirror the managed Postgres/Redis you'll provision on Railway.
+#
+#   docker compose up -d            # start
+#   docker compose down             # stop (keeps data)
+#   docker compose down -v          # stop and wipe data volumes
+#
+# Default credentials match backend/config.py's DATABASE_URL / REDIS_URL defaults.
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: backtest_postgres
+    environment:
+      POSTGRES_USER: backtest
+      POSTGRES_PASSWORD: backtest
+      POSTGRES_DB: backtests
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U backtest -d backtests"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    container_name: backtest_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Linux worker: Celery + Qlib backtest engine (pyqlib can't run on Windows).
+  # The FastAPI API runs natively on the host; this container executes backtests.
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: backtest_worker
+    env_file: .env
+    environment:
+      # Override the host-oriented URLs from .env with in-network service names.
+      DATABASE_URL: postgresql+psycopg2://backtest:backtest@postgres:5432/backtests
+      REDIS_URL: redis://redis:6379/0
+      DATA_CACHE_DIR: /data/cache
+    volumes:
+      - ./backend:/app/backend       # live code reload in dev
+      - ./data:/data                 # share the Parquet cache with the host
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:

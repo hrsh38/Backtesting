@@ -1,0 +1,55 @@
+# ---------------------------------------------------------------------------
+# Intraday Backtest App — Python dependencies
+#
+# This file is the canonical dependency set for the Railway (Linux) deploy.
+# The ACTIVE block below is everything needed to run Phase 1 (the API + auth +
+# DB migrations). It installs cleanly on Windows/macOS/Linux with Python 3.10+.
+#
+# The LATER-PHASES block at the bottom is intentionally commented out. Uncomment
+# the relevant lines as you reach each phase. In particular `pyqlib` builds C
+# extensions and is painful on native Windows — install it on Railway/Linux,
+# under WSL, or via conda. Do not add it to your local Windows venv just to run
+# Phase 1.
+# ---------------------------------------------------------------------------
+
+# --- Web framework / server -------------------------------------------------
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+
+# --- Database / ORM / migrations --------------------------------------------
+SQLAlchemy==2.0.36
+alembic==1.14.0
+psycopg2-binary==2.9.10
+
+# --- Settings / validation --------------------------------------------------
+pydantic==2.10.4
+pydantic-settings==2.7.0
+
+# --- Auth -------------------------------------------------------------------
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+# passlib 1.7.4 reads bcrypt.__about__.__version__, which bcrypt>=4.1 removed.
+# Pin bcrypt to the last version that keeps passlib happy.
+bcrypt==4.0.1
+
+# ---------------------------------------------------------------------------
+# LATER PHASES — uncomment as you go. Versions are pinned but should be
+# re-confirmed against the latest stable when you actually start that phase.
+# ---------------------------------------------------------------------------
+
+# --- Phase 2: data pipeline (Databento -> Parquet) --------------------------
+pandas==2.2.3
+numpy==1.26.4           # qlib needs numpy<2; keep this even past Phase 2
+pyarrow==24.0.0
+databento==0.78.0
+
+# --- Phase 3: Celery job queue (API enqueues; install fine on Windows) -------
+celery[redis]==5.4.0
+redis==5.2.1
+# pyqlib is installed only in the Linux worker image (backend/Dockerfile) — it
+# builds C extensions and will NOT install on native Windows. Pinned there:
+#   pyqlib==0.9.6
+
+# --- Phase 4: Claude translation layer --------------------------------------
+anthropic==0.104.1      # also pulls httpx, used by FastAPI TestClient
